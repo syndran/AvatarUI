@@ -1,0 +1,7 @@
+{
+  "package": "AvatarUI",
+  "version": "1.0.0",
+  "author": "Syndran",
+  "title": "Modular User Interface for Mudlet and Avatar MUD",
+  "outputFile": true
+}

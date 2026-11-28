@@ -24,3 +24,20 @@
 3. Build with `muddle.bat`; inspect XML for all registered scripts and their order, not just the command exit status.
 4. Install/reload in Mudlet 5.1.0 and verify startup against Avatar MUD GMCP.
 5. Review the casing/default/persistence issues listed in `PROJECT_CONTEXT.md` as separate changes.
+
+## 2026-11-28 — Script registration
+
+- Added ordered `scripts.json` arrays at the AvatarUI scripts root and in Components, Core, Managers, Modules, Persistence and Themes.
+- Renamed the 21 Lua basenames by replacing spaces with underscores, preserving their directory placement and file contents. A Muddler 1.1.0 probe confirmed its `name` to source-file mapping uses this convention.
+- Built with the installed Muddler 1.1.0. The log reported a source file for every script and the XML contains 21 registered script nodes with nonempty script bodies.
+- The generated XML group order is alphabetical by directory and does not match the required global order; Bootstrap is emitted before Themes. The JSON arrays order scripts within each group only. Global load order remains unresolved and requires a validated layout solution.
+- No commit or push was made. Mudlet runtime behavior was not tested.
+
+## 2026-11-29 — Ordered script group
+
+- Moved all 21 Lua files into `src/scripts/AvatarUI/` beside a single root `scripts.json`; file contents and underscore-based names were preserved.
+- Removed the six nested `scripts.json` files and their now-empty source folders.
+- Ordered the root array as Core, Persistence, Themes, Theme Manager, Module Manager, Modules, Panel Manager, Layout Manager, Gauge, Configuration Panel, Bootstrap. Theme definitions and the five modules have explicit sub-order within their stages.
+- The single script group allows the Muddler scripts array to specify the full sibling order rather than relying on nested folder order.
+- Built with Muddler 1.1.0. The generated XML contains 21 script entries with nonempty code, and their names match the `scripts.json` array order exactly.
+- No commit or push was made. Mudlet runtime behavior was not tested.

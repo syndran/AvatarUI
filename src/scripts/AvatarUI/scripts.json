@@ -1,3 +1,23 @@
 [
-  
+  { "name": "AvatarUI - Core" },
+  { "name": "AvatarUI - Persistence" },
+  { "name": "Themes - Default" },
+  { "name": "Themes - Arcane" },
+  { "name": "Themes - Necromancer" },
+  { "name": "Themes - Obsidian" },
+  { "name": "Themes - Sovereign" },
+  { "name": "Themes - Tempest" },
+  { "name": "Themes - Venom" },
+  { "name": "AvatarUI - Theme_Manager" },
+  { "name": "AvatarUI - Module_Manager" },
+  { "name": "AvatarUI - Affects_Module" },
+  { "name": "AvatarUI - Chat_Module" },
+  { "name": "AvatarUI - Color_Module" },
+  { "name": "AvatarUI - Group_Module" },
+  { "name": "AvatarUI - Vitals_Module" },
+  { "name": "AvatarUI - Panel_Manager" },
+  { "name": "AvatarUI - Layout_Manager" },
+  { "name": "AvatarUI - Gauge" },
+  { "name": "AvatarUI - Configuration_Panel" },
+  { "name": "AvatarUI - Bootstrap" }
 ]

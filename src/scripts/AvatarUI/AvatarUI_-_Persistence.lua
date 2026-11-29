@@ -15,9 +15,7 @@ function avatarUI.getDefaultConfig()
                 small = 9
             }
         },
-        chat = {
-          mode = "tabbed"
-        },
+        moduleData = {},
         panels = {
             left = {
                 enabled = true,
@@ -46,6 +44,22 @@ end
 function avatarUI.saveConfig()
 
     avatarUI.config = avatarUI.config or {}
+
+    avatarUI.config.moduleData = avatarUI.config.moduleData or {}
+
+    -- Modules own the shape and meaning of their persisted data. The
+    -- persistence manager only stores each module's returned table by name.
+    for name, module in pairs(avatarUI.modules or {}) do
+        if type(module.saveConfig) == "function" then
+            local success, data = pcall(module.saveConfig, module)
+
+            if success and type(data) == "table" then
+                avatarUI.config.moduleData[name] = data
+            elseif not success then
+                avatarUI.log("Module config save failed (" .. name .. "): " .. tostring(data))
+            end
+        end
+    end
 
     ---------------------------------------------------
     -- TYPOGRAPHY
@@ -153,6 +167,10 @@ function avatarUI.loadConfig()
                 config.modules = loaded.modules
             end
 
+            if type(loaded.moduleData) == "table" then
+                config.moduleData = loaded.moduleData
+            end
+
             ---------------------------------------------------
             -- PANELS
             ---------------------------------------------------
@@ -216,19 +234,6 @@ function avatarUI.loadConfig()
 
             end
             ---------------------------------------------------
-            -- CHAT
-            ---------------------------------------------------
-            
-            if type(loaded.chat) == "table" then
-            
-                local savedMode = loaded.chat.mode
-            
-                if savedMode == "tabbed" or savedMode == "stacked" then
-                    config.chat.mode = savedMode
-                end
-            
-            end
-            ---------------------------------------------------
             -- THEME
             ---------------------------------------------------
 
@@ -288,6 +293,19 @@ function avatarUI.loadConfig()
     avatarUI.currentTheme = config.theme or "default"
 
     avatarUI.config = config
+
+    -- Give each registered module its saved data (or nil) after the generic
+    -- config has been restored and before Bootstrap enables modules.
+    for name, module in pairs(avatarUI.modules or {}) do
+        if type(module.loadConfig) == "function" then
+            local saved = config.moduleData[name]
+            local success, err = pcall(module.loadConfig, module, saved)
+
+            if not success then
+                avatarUI.log("Module config load failed (" .. name .. "): " .. tostring(err))
+            end
+        end
+    end
 
     avatarUI.log(
         "Configuration restored. Theme: " ..

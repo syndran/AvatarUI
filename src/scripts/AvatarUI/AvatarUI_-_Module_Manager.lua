@@ -61,7 +61,9 @@ function avatarUI.validateModule(name, module)
         "onGMCP",
         "measure",
         "refresh",
-        "shutdown"
+        "shutdown",
+        "saveConfig",
+        "loadConfig"
     }
 
     for _, functionName in ipairs(functions) do

@@ -1,0 +1,8 @@
+[
+  {
+    "name": "GUI Config",
+    "isActive": "yes",
+    "command": "lua avatarUI.toggleConfigPanel()",
+    "regex": "^avconfig$"
+  }
+]

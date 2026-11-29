@@ -64,6 +64,7 @@ With one group, the single ordered array controls the sibling script sequence an
 - Keep panel assignment constraints and per-module sizing/layout metadata; do not assume every module supports every panel.
 - Preserve theme names, style keys, CSS-like palettes, typography roles and persisted user overrides.
 - Keep saved configuration under Mudlet's home directory, not in the source tree or package output.
+- Modules may implement `saveConfig()` to return their own data table and `loadConfig(saved)` to restore it. Persistence stores these tables by registered module name under `config.moduleData`; it does not interpret module-specific settings.
 - Keep game-specific parsing and GMCP handling localized to modules.
 - Avoid changing filenames or replacing functional scripts for stylistic reasons.
 
@@ -72,10 +73,9 @@ With one group, the single ordered array controls the sibling script sequence an
 1. **Script filename convention:** Lua basenames use underscores to match Muddler's name-to-file convention. Keep JSON names and Lua basenames synchronized.
 3. **Theme key casing:** persisted defaults use `theme = "default"`, while theme tables are keyed by capitalized names (`Default`, etc.) and lookup is case-sensitive. Bootstrap can therefore request a nonexistent lowercase key. Confirm and resolve consistently without dropping support for existing saved values.
 4. **Module defaults:** `getDefaultConfig()` does not enable any modules; Bootstrap sets a module to enabled only when its persisted setting is exactly `true`. Confirm whether first-run defaults should remain an empty UI or select modules.
-5. **Module-specific persistence:** Colorizer writes `config.colorizer.intensity`, but the persistence load/save path explicitly handles only selected sections, so this setting may not survive a restart. Review desired compatibility before altering persistence.
-6. **Configuration panel height:** it starts with a fixed 800-pixel layout and later resizes to content; verify it on smaller Mudlet windows.
-7. **Documentation:** replace the generic starter README with actual AvatarUI build/install/configuration guidance.
-8. **Runtime validation:** exercise install/reload, startup, module enable/disable, resize, theme selection, persistence and Avatar GMCP events in Mudlet 5.1.0. A package build alone cannot validate those behaviors.
+5. **Configuration panel height:** it starts with a fixed 800-pixel layout and later resizes to content; verify it on smaller Mudlet windows.
+6. **Documentation:** replace the generic starter README with actual AvatarUI build/install/configuration guidance.
+7. **Runtime validation:** exercise install/reload, startup, module enable/disable, resize, theme selection, persistence and Avatar GMCP events in Mudlet 5.1.0. A package build alone cannot validate those behaviors.
 
 ## References
 

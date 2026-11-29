@@ -41,3 +41,15 @@
 - The single script group allows the Muddler scripts array to specify the full sibling order rather than relying on nested folder order.
 - Built with Muddler 1.1.0. The generated XML contains 21 script entries with nonempty code, and their names match the `scripts.json` array order exactly.
 - No commit or push was made. Mudlet runtime behavior was not tested.
+
+## 2026-11-29 — GUI Config alias
+
+- Added the `GUI Config` alias using Muddler's `src/aliases/<package>/aliases.json` convention.
+- The active alias matches `^avconfig$` and runs `lua avatarUI.toggleConfigPanel()`.
+- Built the package and inspected the emitted alias XML. Mudlet runtime behavior was not tested.
+
+## 2026-11-29 — Module-owned persistence
+
+- Added optional `saveConfig()` and `loadConfig(saved)` hooks to the module contract. Persistence now stores and restores returned module data generically under `config.moduleData[<module name>]`.
+- Moved Chat display mode and Colorizer intensity to their respective module hooks, retaining migration reads from their legacy `chat` and `colorizer` config sections.
+- Updated project context with the module persistence contract. Build and runtime validation remain to be completed.

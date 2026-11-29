@@ -49,6 +49,20 @@ local module = {
     triggerIds = chatState.triggerIds
 }
 
+function module:saveConfig()
+    return { mode = chatState.mode }
+end
+
+function module:loadConfig(saved)
+    -- Read the legacy location once so existing user settings survive upgrade.
+    local mode = type(saved) == "table" and saved.mode
+        or (avatarUI.config and avatarUI.config.chat and avatarUI.config.chat.mode)
+
+    if mode == "tabbed" or mode == "stacked" then
+        chatState.mode = mode
+    end
+end
+
 -----------------------------------------------------------
 -- CHANNEL DEFINITIONS
 -----------------------------------------------------------
@@ -199,9 +213,6 @@ function module:toggleMode()
     end
 
     -- Persist the selected mode.
-    avatarUI.config.chat = avatarUI.config.chat or {}
-    avatarUI.config.chat.mode = chatState.mode
-
     avatarUI.saveConfig()
 
     self:log("Display mode saved: " .. chatState.mode)
@@ -599,14 +610,7 @@ function module:initialize()
     -- RESTORE SAVED DISPLAY MODE
     -------------------------------------------------------
 
-    avatarUI.config = avatarUI.config or {}
-    avatarUI.config.chat = avatarUI.config.chat or {}
-
-    local savedMode = avatarUI.config.chat.mode
-
-    if savedMode == "tabbed" or savedMode == "stacked" then
-        chatState.mode = savedMode
-    else
+    if chatState.mode ~= "tabbed" and chatState.mode ~= "stacked" then
         chatState.mode = "tabbed"
     end
 

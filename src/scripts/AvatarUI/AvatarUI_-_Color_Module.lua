@@ -13,12 +13,22 @@ module.visual = false
 -- CONFIGURATION
 -----------------------------------------------------------
 
-avatarUI.config = avatarUI.config or {}
-avatarUI.config.colorizer = avatarUI.config.colorizer or {}
+module.config = module.config or { intensity = "bright" }
+local config = module.config
 
-local config = avatarUI.config.colorizer
+function module:saveConfig()
+    return { intensity = config.intensity }
+end
 
-config.intensity = config.intensity or "bright"
+function module:loadConfig(saved)
+    -- Read the legacy location once so existing user settings survive upgrade.
+    local intensity = type(saved) == "table" and saved.intensity
+        or (avatarUI.config and avatarUI.config.colorizer and avatarUI.config.colorizer.intensity)
+
+    if intensity == "dark" or intensity == "bright" then
+        config.intensity = intensity
+    end
+end
 
 module.triggerIds = module.triggerIds or {}
 

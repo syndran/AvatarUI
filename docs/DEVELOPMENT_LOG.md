@@ -17,13 +17,13 @@
 - The official schema documents array order within a script list but no path or dependency/load-order key for scripts. Cross-group ordering needs a generated-XML validation and may require a deliberate layout strategy.
 - No Lua source or Muddler configuration was modified. No build or Mudlet runtime test was run during this documentation task.
 
-### Next work
+### Follow-up status (reviewed 2026-11-29)
 
-1. Prepare the complete Muddler registration plan, including all 21 script objects and the required dependency order.
-2. Apply only schema-supported registration/layout changes, keeping Lua filenames and behavior intact where possible.
-3. Build with `muddle.bat`; inspect XML for all registered scripts and their order, not just the command exit status.
-4. Install/reload in Mudlet 5.1.0 and verify startup against Avatar MUD GMCP.
-5. Review the casing/default/persistence issues listed in `PROJECT_CONTEXT.md` as separate changes.
+- Completed the Muddler registration plan, registered all 21 scripts in one ordered script group, and verified generated XML order and nonempty script bodies.
+- Built the package and verified the `GUI Config` alias and module-owned persistence hooks are present in the generated XML.
+- Replaced the generic starter README with package installation and usage guidance.
+- Added generic module persistence hooks. The remaining theme-key casing and first-run module default questions are documented in `PROJECT_CONTEXT.md` and remain unresolved.
+- The user confirmed startup, Avatar MUD GMCP behavior and the updated configuration panel work in Mudlet 5.1.0 on the latest package build. The panel’s combined module controls were visually confirmed as suitable.
 
 ## 2026-11-28 — Script registration
 
@@ -53,3 +53,18 @@
 - Added optional `saveConfig()` and `loadConfig(saved)` hooks to the module contract. Persistence now stores and restores returned module data generically under `config.moduleData[<module name>]`.
 - Moved Chat display mode and Colorizer intensity to their respective module hooks, retaining migration reads from their legacy `chat` and `colorizer` config sections.
 - Updated project context with the module persistence contract. Build and runtime validation remain to be completed.
+
+## 2026-11-29 — Documentation status review
+
+- Verified the checked-in README now has package-specific installation and usage guidance.
+- Inspected the generated package XML: it contains 21 scripts with nonempty bodies and the `GUI Config` alias with its expected command and regex.
+- Confirmed module-owned persistence is implemented. Theme key casing and first-run module enablement remain open design questions.
+- At the time of this review, runtime validation had not been reported. The user later confirmed startup and Avatar MUD GMCP behavior on the last package build.
+
+## 2026-11-29 — Configuration panel module controls
+
+- The user confirmed startup and Avatar GMCP behavior work in Mudlet 5.1.0 on the last package build.
+- Combined module enablement and panel assignment into one row. Assignment controls appear only for enabled visual modules that support at least one panel; nonvisual modules retain only their enable toggle.
+- Removed the separate module assignment list to reduce duplicate rows and panel height.
+- Rebuilt the package and verified the alias and scripts remain registered.
+- The user confirmed the new layout is suitable and working in Mudlet. Startup and Avatar GMCP behavior were also confirmed on the latest package build.

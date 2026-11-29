@@ -4,7 +4,7 @@
 
 AvatarUI is a modular user interface package for Mudlet 5.1.0 and Avatar MUD. It is written in Lua and uses Mudlet's Geyser widgets, GMCP data/events, anonymous event handlers, temporary triggers/timers, and Mudlet persistence APIs. The Git repository root is also the Muddler project root. The intended development source is `src/scripts/AvatarUI/`; Mudlet is the runtime and manual test environment. Muddler 1.1.0 and Java 11 are the stated build prerequisites. Run `muddle.bat` from the repository root; the intended artifact is `build/AvatarUI.mpackage`.
 
-The root `README.md` is still largely Muddler's generic starter README and should eventually be replaced with package-specific installation and usage documentation. The root `mfile` identifies package `AvatarUI`, version `1.0.0`, author `Syndran`, and enables `.output` generation. The root `.gitignore` excludes `build/` and `.output`.
+The root `README.md` contains package-specific installation and usage guidance. The root `mfile` identifies package `AvatarUI`, version `1.0.0`, author `Syndran`, and enables `.output` generation. The root `.gitignore` excludes generated `build/` and `.output` files.
 
 ## Source map
 
@@ -13,7 +13,7 @@ There are 21 Lua files plus one `scripts.json`:
 | Area | Files | Responsibility |
 | --- | --- | --- |
 | Core | `AvatarUI_-_Core.lua` | Creates/reuses the global `avatarUI` namespace and framework registries/config state; provides debug logging, initialization and panel background layering. |
-| Persistence | `AvatarUI_-_Persistence.lua` | Default configuration, schema-tolerant restoration and saving to `<Mudlet home>/avatarui_config.lua`. Persists panels, module enabled states, theme, chat mode and typography. |
+| Persistence | `AvatarUI_-_Persistence.lua` | Default configuration, schema-tolerant restoration and saving to `<Mudlet home>/avatarui_config.lua`. Persists shared settings and delegates module-specific data to module hooks. |
 | Themes | `Themes_-_*.lua` (Arcane, Default, Necromancer, Obsidian, Sovereign, Tempest, Venom) | Register named theme tables containing CSS-like Geyser styles. Theme identifiers are capitalized. |
 | Theme Manager | `AvatarUI_-_Theme_Manager.lua` | Theme lookup/application, styled-widget tracking/refresh, typography roles, font and size controls. |
 | Module Manager | `AvatarUI_-_Module_Manager.lua` | Module metadata defaults/validation, registration, enable/disable lifecycle, refresh and listing. Modules self-register. |
@@ -70,12 +70,9 @@ With one group, the single ordered array controls the sibling script sequence an
 
 ## Outstanding issues and review items
 
-1. **Script filename convention:** Lua basenames use underscores to match Muddler's name-to-file convention. Keep JSON names and Lua basenames synchronized.
-3. **Theme key casing:** persisted defaults use `theme = "default"`, while theme tables are keyed by capitalized names (`Default`, etc.) and lookup is case-sensitive. Bootstrap can therefore request a nonexistent lowercase key. Confirm and resolve consistently without dropping support for existing saved values.
-4. **Module defaults:** `getDefaultConfig()` does not enable any modules; Bootstrap sets a module to enabled only when its persisted setting is exactly `true`. Confirm whether first-run defaults should remain an empty UI or select modules.
-5. **Configuration panel height:** it starts with a fixed 800-pixel layout and later resizes to content; verify it on smaller Mudlet windows.
-6. **Documentation:** replace the generic starter README with actual AvatarUI build/install/configuration guidance.
-7. **Runtime validation:** exercise install/reload, startup, module enable/disable, resize, theme selection, persistence and Avatar GMCP events in Mudlet 5.1.0. A package build alone cannot validate those behaviors.
+1. **Theme key casing:** persisted defaults use `theme = "default"`, while theme tables are keyed by capitalized names (`Default`, etc.) and lookup is case-sensitive. Bootstrap can therefore request a nonexistent lowercase key. Resolve consistently without dropping support for existing saved values.
+2. **Module defaults:** `getDefaultConfig()` does not enable any modules; Bootstrap sets a module to enabled only when its persisted setting is exactly `true`. Decide whether first-run defaults should remain an empty UI or enable selected modules.
+3. **Runtime follow-up:** the user confirmed startup, Avatar GMCP behavior and the combined module controls on the latest package in Mudlet 5.1.0. Continue exercising persistence, enable/disable, resize and theme selection as changes require.
 
 ## References
 

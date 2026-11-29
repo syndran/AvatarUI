@@ -121,9 +121,24 @@ function avatarUI.configDrawModules(activeKeys, startY, originX)
             or name
 
         local key = "module_" .. name
+        local panelOptions = {"left", "right", "top", "bottom"}
+        local canAssign = module.enabled and module.visual ~= false
+
+        if canAssign then
+            local hasAllowedPanel = false
+
+            for _, panelName in ipairs(panelOptions) do
+                if avatarUI.moduleAllowsPanel(name, panelName) then
+                    hasAllowedPanel = true
+                    break
+                end
+            end
+
+            canAssign = hasAllowedPanel
+        end
 
         avatarUI.configCreateLabel(
-            key, x, y, 340, 28,
+            key, x, y, canAssign and 170 or 340, 28,
             "[" .. status .. "]  " .. title,
             module.enabled and "module_header"
                 or "module_background",
@@ -133,6 +148,28 @@ function avatarUI.configDrawModules(activeKeys, startY, originX)
         )
 
         activeKeys[key] = true
+
+        if canAssign then
+            local destination = avatarUI.configGetModulePanel(name)
+            destination = destination
+                and string.upper(destination)
+                or "UNASSIGNED"
+
+            local assignmentKey = "assign_button_" .. name
+
+            avatarUI.configCreateLabel(
+                assignmentKey,
+                x + 180, y, 160, 28,
+                destination .. "  >",
+                "module_header",
+                function()
+                    avatarUI.configCycleModuleAssignment(moduleName)
+                end
+            )
+
+            activeKeys[assignmentKey] = true
+        end
+
         y = y + 32
 
     end
@@ -467,75 +504,6 @@ end
 
 ---------------------------------------------------------------------
 
-function avatarUI.configDrawAssignments(activeKeys, startY, originX)
-
-    local names = {}
-
-    for name in pairs(avatarUI.modules) do
-        table.insert(names, name)
-    end
-
-    table.sort(names)
-
-    local y = startY
-    local x = originX + 10
-
-    if #names == 0 then
-        return y
-    end
-
-    for _, name in ipairs(names) do
-
-        local moduleName = name
-        local module = avatarUI.modules[name]
-
-        local title = module.metadata
-            and module.metadata.title
-            or name
-
-        local destination =
-            avatarUI.configGetModulePanel(name)
-
-        destination = destination
-            and string.upper(destination)
-            or "UNASSIGNED"
-
-        local labelKey = "assign_label_" .. name
-        local buttonKey = "assign_button_" .. name
-
-        avatarUI.configCreateLabel(
-            labelKey,
-            x, y, 185, 28,
-            title,
-            "module_background"
-        )
-
-        activeKeys[labelKey] = true
-
-        avatarUI.configCreateLabel(
-            buttonKey,
-            x + 190, y, 150, 28,
-            destination .. "  >",
-            "module_header",
-            function()
-                avatarUI.configCycleModuleAssignment(
-                    moduleName
-                )
-            end
-        )
-
-        activeKeys[buttonKey] = true
-
-        y = y + 32
-
-    end
-
-    return y
-
-end
-
-
-
 --------------------------------------------------
 --UTILS
 --------------------------------------------------
@@ -660,27 +628,6 @@ function avatarUI.refreshConfigPanel()
     y = y + 28
 
     y = avatarUI.configDrawPanels(
-        activeKeys, y, x
-    )
-
-    y = y + 12
-
-    --------------------------------------------------
-    -- MODULE ASSIGNMENTS
-    --------------------------------------------------
-
-    avatarUI.configCreateLabel(
-        "assignment_heading",
-        x + 10, y, 360, 24,
-        "MODULE ASSIGNMENT",
-        "text_primary"
-    )
-
-    activeKeys.assignment_heading = true
-
-    y = y + 28
-
-    y = avatarUI.configDrawAssignments(
         activeKeys, y, x
     )
 

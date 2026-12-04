@@ -68,3 +68,9 @@
 - Removed the separate module assignment list to reduce duplicate rows and panel height.
 - Rebuilt the package and verified the alias and scripts remain registered.
 - The user confirmed the new layout is suitable and working in Mudlet. Startup and Avatar GMCP behavior were also confirmed on the latest package build.
+
+## 2026-12-04 — Hide affects until GMCP data is usable
+
+- The Affects module now considers `gmcp.Char.Status.affects` usable only when it is a Lua table. Other values, including Mudlet's `<userdata 1>` placeholder for characters below level 25, keep the module container hidden.
+- A later status event containing table data marks the response usable and renders the tracked affects. Module initialization and shutdown clear the availability flag.
+- Built the package and inspected the generated XML for the registered Affects script. Mudlet runtime behavior was not tested for this change.

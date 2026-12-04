@@ -29,6 +29,7 @@ local module = {
     handlers = {},
     labels = {},
     activeAffects = {},
+    affectDataAvailable = false,
     knownSkills = {},
     skillGroups = {},
     receivedSkillGroups = {},
@@ -507,8 +508,14 @@ function module:updateFromGMCP()
         and gmcp.Char.Status
         and gmcp.Char.Status.affects
 
-    if type(gmcpAffects) ~= "table" then
-        gmcpAffects = {}
+    self.affectDataAvailable = type(gmcpAffects) == "table"
+
+    if not self.affectDataAvailable then
+        if self.container then
+            self.container:hide()
+        end
+
+        return
     end
 
     local active = {}
@@ -586,6 +593,14 @@ end
 -----------------------------------------------------------
 
 function module:render()
+
+    if not self.affectDataAvailable then
+        if self.container then
+            self.container:hide()
+        end
+
+        return
+    end
 
     local panel = avatarUI.configGetModulePanel("Affects")
 
@@ -736,6 +751,7 @@ function module:initialize()
     self:log("Initializing.")
 
     self.handlers = {}
+    self.affectDataAvailable = false
 
     self.skillGroups = {}
     self.receivedSkillGroups = {}
@@ -845,6 +861,7 @@ function module:shutdown()
 
     self.parentPanel = nil
     self.activeAffects = {}
+    self.affectDataAvailable = false
 
 end
 

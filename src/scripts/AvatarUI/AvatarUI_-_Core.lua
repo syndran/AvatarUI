@@ -42,6 +42,32 @@ function avatarUI.log(message)
 
 end
 
+function avatarUI.setDebugLogging(enabled)
+
+    avatarUI.config = avatarUI.config or {}
+    avatarUI.config.debug = enabled == true
+
+    if avatarUI.saveConfig then
+        avatarUI.saveConfig()
+    end
+
+    cecho(
+        "\n<gold>[AvatarUI] Debug logging "
+        .. (avatarUI.config.debug and "enabled." or "disabled.")
+    )
+
+    return avatarUI.config.debug
+
+end
+
+function avatarUI.toggleDebugLogging()
+
+    return avatarUI.setDebugLogging(
+        not (avatarUI.config and avatarUI.config.debug == true)
+    )
+
+end
+
 -----------------------------------------------------------
 -- FRAMEWORK INITIALISATION
 -----------------------------------------------------------

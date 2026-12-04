@@ -42,3 +42,6 @@ luac.out
 # muddler generated files
 build/
 .output
+
+# Local documentation and project instructions
+docs/

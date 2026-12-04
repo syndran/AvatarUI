@@ -4,5 +4,11 @@
     "isActive": "yes",
     "command": "lua avatarUI.toggleConfigPanel()",
     "regex": "^avconfig$"
+  },
+  {
+    "name": "AvatarUI Debug Logs",
+    "isActive": "yes",
+    "command": "lua avatarUI.toggleDebugLogging()",
+    "regex": "^avlogs$"
   }
 ]

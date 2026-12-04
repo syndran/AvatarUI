@@ -676,6 +676,20 @@ y = y + 12
 
     y = y + 38
 
+    avatarUI.configAction(
+        "toggle_debug_logging",
+        x + 10, y, 160,
+        "Debug Logs: "
+            .. (avatarUI.config.debug and "ON" or "OFF"),
+        function()
+            avatarUI.toggleDebugLogging()
+            avatarUI.refreshConfigPanel()
+        end,
+        activeKeys
+    )
+
+    y = y + 38
+
 --------------------------------------------------
 -- THEME
 --------------------------------------------------

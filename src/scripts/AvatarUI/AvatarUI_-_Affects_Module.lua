@@ -35,6 +35,7 @@ local module = {
     receivedSkillGroups = {},
     skillDiscoveryStarted = false,
     skillDiscoveryComplete = false,
+    skillCharacterName = nil,
     container = nil,
     parentPanel = nil,
 
@@ -292,6 +293,51 @@ function module:requestSkillGroups()
     self:log("Sending char.skills.get request.")
 
     sendGMCP("char.skills.get")
+
+end
+
+-----------------------------------------------------------
+-- RESET CHARACTER SKILL DISCOVERY
+-----------------------------------------------------------
+
+function module:resetSkillDiscovery()
+
+    self.skillGroups = {}
+    self.receivedSkillGroups = {}
+    self.knownSkills = {}
+    self.skillDiscoveryStarted = false
+    self.skillDiscoveryComplete = false
+    self.skillCharacterName = nil
+
+end
+
+-----------------------------------------------------------
+-- HANDLE CHARACTER STATUS / LOGIN READINESS
+-----------------------------------------------------------
+
+function module:handleStatusUpdate()
+
+    local status = gmcp
+        and gmcp.Char
+        and gmcp.Char.Status
+
+    local characterName = type(status) == "table"
+        and status.character_name
+
+    if type(characterName) == "string" then
+        if self.skillCharacterName
+            and self.skillCharacterName ~= characterName then
+            self:resetSkillDiscovery()
+        end
+
+        self.skillCharacterName = characterName
+    end
+
+    self:updateFromGMCP()
+
+    if not self.skillDiscoveryStarted then
+        self:requestSkillGroups()
+    end
 
 end
 
@@ -752,13 +798,7 @@ function module:initialize()
 
     self.handlers = {}
     self.affectDataAvailable = false
-
-    self.skillGroups = {}
-    self.receivedSkillGroups = {}
-    self.knownSkills = {}
-
-    self.skillDiscoveryStarted = false
-    self.skillDiscoveryComplete = false
+    self:resetSkillDiscovery()
 
     -------------------------------------------------------
     -- STATUS UPDATES
@@ -767,7 +807,20 @@ function module:initialize()
     self.handlers.status = registerAnonymousEventHandler(
         "gmcp.Char.Status",
         function()
-            self:updateFromGMCP()
+            self:handleStatusUpdate()
+        end
+    )
+
+    -------------------------------------------------------
+    -- RESET SKILLS AFTER GMCP RECONNECTS
+    -------------------------------------------------------
+
+    self.handlers.protocol = registerAnonymousEventHandler(
+        "sysProtocolEnabled",
+        function(_, protocol)
+            if protocol == "GMCP" then
+                self:resetSkillDiscovery()
+            end
         end
     )
 
@@ -783,16 +836,14 @@ function module:initialize()
     )
 
     -------------------------------------------------------
-    -- REQUEST SKILL GROUPS
+    -- HANDLE AN ALREADY-LOGGED-IN CHARACTER
     -------------------------------------------------------
 
-    self:requestSkillGroups()
-
-    -------------------------------------------------------
-    -- INITIAL AFFECT UPDATE
-    -------------------------------------------------------
-
-    self:updateFromGMCP()
+    if gmcp and gmcp.Char and gmcp.Char.Status then
+        self:handleStatusUpdate()
+    else
+        self:updateFromGMCP()
+    end
 
 end
 

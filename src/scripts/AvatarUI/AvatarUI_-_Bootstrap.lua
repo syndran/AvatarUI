@@ -86,6 +86,10 @@ function avatarUI.start()
 
     avatarUI.applyLayout()
 
+    if avatarUI.initializeUtilities then
+        avatarUI.initializeUtilities()
+    end
+
     ---------------------------------------------------
     -- 8. REFRESH ENABLED MODULES
     ---------------------------------------------------

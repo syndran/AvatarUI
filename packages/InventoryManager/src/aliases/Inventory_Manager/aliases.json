@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Inventory Manager Scan",
+    "isActive": "yes",
+    "command": "lua inventoryManager.startScan()",
+    "regex": "^invscan$"
+  },
+  {
+    "name": "Inventory Manager List Items",
+    "isActive": "yes",
+    "command": "lua inventoryManager.getItems()",
+    "regex": "^invitems$"
+  },
+  {
+    "name": "Inventory Manager Find Items",
+    "isActive": "yes",
+    "command": "lua inventoryManager.findItems(matches[2])",
+    "regex": "^invfind\\s+(.+)$"
+  }
+]

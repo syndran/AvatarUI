@@ -1,0 +1,9 @@
+{
+  "package": "Character Statistics",
+  "version": "0.1.0",
+  "author": "Syndran",
+  "title": "Avatar MUD Character Statistics",
+  "description": "An optional AvatarUI extension package for character statistics.",
+  "dependencies": "AvatarUI",
+  "outputFile": true
+}

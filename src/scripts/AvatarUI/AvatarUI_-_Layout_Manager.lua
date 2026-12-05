@@ -240,7 +240,18 @@ function avatarUI.calculateModuleRects()
     -- ALLOCATE ALL FOUR PANELS
     -------------------------------------------------------
 
-    allocate("left", avatarUI.layout.panels.left, false)
+    local leftRect = avatarUI.layout.panels.left
+    local utilityRect = avatarUI.layout.utilities
+    if leftRect and utilityRect then
+        leftRect = {
+            x = leftRect.x,
+            y = leftRect.y + utilityRect.height,
+            width = leftRect.width,
+            height = math.max(0, leftRect.height - utilityRect.height)
+        }
+    end
+
+    allocate("left", leftRect, false)
     allocate("right", avatarUI.layout.panels.right, false)
     allocate("top", avatarUI.layout.panels.top, true)
     allocate("bottom", avatarUI.layout.panels.bottom, true)
@@ -287,6 +298,10 @@ function avatarUI.calculateLayout()
 
     local contentWidth = screenWidth - leftWidth - rightWidth
     local contentHeight = screenHeight - topHeight - bottomHeight
+    local utilityHeight = leftWidth > 0
+        and avatarUI.getUtilitiesDockHeight
+        and avatarUI.getUtilitiesDockHeight()
+        or 0
 
     -------------------------------------------------------
     -- STORE PANEL LAYOUT
@@ -337,6 +352,13 @@ function avatarUI.calculateLayout()
             y = topHeight,
             width = contentWidth,
             height = contentHeight
+        },
+
+        utilities = {
+            x = 0,
+            y = topHeight,
+            width = leftWidth,
+            height = math.min(contentHeight, utilityHeight)
         },
 
         moduleRects = {}
@@ -390,6 +412,10 @@ function avatarUI.applyLayout()
     -------------------------------------------------------
 
     avatarUI.refreshEnabledModules()
+
+    if avatarUI.refreshUtilities then
+        avatarUI.refreshUtilities()
+    end
 
     -------------------------------------------------------
     -- RESTORE CONFIGURATION PANEL STACKING

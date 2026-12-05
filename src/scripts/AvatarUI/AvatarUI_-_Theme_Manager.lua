@@ -7,7 +7,20 @@ avatarUI = avatarUI or {}
 
 avatarUI.styles = avatarUI.styles or {}
 avatarUI.styledWidgets = avatarUI.styledWidgets or {}
+avatarUI.themeRefreshers = avatarUI.themeRefreshers or {}
 avatarUI.currentTheme = avatarUI.currentTheme or "default"
+
+function avatarUI.registerThemeRefresher(key, callback)
+    if type(key) ~= "string" or type(callback) ~= "function" then
+        return false
+    end
+    avatarUI.themeRefreshers[key] = callback
+    return true
+end
+
+function avatarUI.unregisterThemeRefresher(key)
+    avatarUI.themeRefreshers[key] = nil
+end
 
 -----------------------------------------------------------
 -- DEFAULT STYLES
@@ -152,6 +165,18 @@ function avatarUI.refreshStyles()
 
         end
 
+    end
+
+    -- Packages can redraw text-bearing UI after stylesheets change. Some Qt
+    -- widgets repaint their stylesheet but do not reliably repaint Geyser text.
+    for key, callback in pairs(avatarUI.themeRefreshers or {}) do
+        local success, err = pcall(callback)
+        if not success then
+            avatarUI.log(
+                "Theme refresh callback failed for " .. tostring(key)
+                .. ": " .. tostring(err)
+            )
+        end
     end
 
     avatarUI.log("Refreshed " .. count .. " styled widgets.")

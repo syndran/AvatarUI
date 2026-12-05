@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Level Gain Capture",
+    "isActive": "yes",
+    "patterns": [
+      {
+        "pattern": "^Your gain is: (\\d+)\\/(\\d+) hp, (\\d+)\\/(\\d+) m, (\\d+)\\/(\\d+) mv (\\d+)\\/(\\d+) prac\\.$",
+        "type": "regex"
+      },
+      {
+        "pattern": "^You raise a level!!  Your gain is: (\\d+)\\/(\\d+) hp, (\\d+)\\/(\\d+) m, (\\d+)\\/(\\d+) mv (\\d+)\\/(\\d+) prac\\.$",
+        "type": "regex"
+      }
+    ]
+  }
+]

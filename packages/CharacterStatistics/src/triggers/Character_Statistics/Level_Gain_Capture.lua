@@ -1,0 +1,1 @@
+characterStatistics:captureLevelFromTrigger(matches)

@@ -205,6 +205,7 @@ function module:createMember(memberKey)
         "small"
     )
 
+    row.details:setAlignment("right")
     row.position:setAlignment("right")
     local hpName = "group_" .. memberKey .. "_hp"
     local mpName = "group_" .. memberKey .. "_mp"
@@ -284,10 +285,18 @@ function module:updateMember(member, index)
     local class = tostring(member.class or "")
     local position = tostring(member.position or "")
 
-    local isLeader =
-        member.leader == true
-        or tostring(member.leader) == "1"
-        or tostring(member.leader):lower() == "true"
+    local leaderValue = tostring(member.leader or ""):lower()
+    local groupLeader = gmcp
+        and gmcp.Char
+        and gmcp.Char.Group
+        and (gmcp.Char.Group.leader or gmcp.Char.Group.Leader)
+    local isLeader = member.leader == true
+        or leaderValue == "1"
+        or leaderValue == "true"
+        or leaderValue == "yes"
+        or leaderValue == "on"
+        or (type(groupLeader) == "string"
+            and groupLeader:lower() == name:lower())
 
     local displayName = name
 
@@ -297,13 +306,12 @@ function module:updateMember(member, index)
 
     -- Name
 
+    row.isLeader = isLeader
+    avatarUI.setWidgetStyle(
+        row.name,
+        isLeader and "module_leader" or "module_body"
+    )
     setLabelText(row.name, displayName)
-
-    if isLeader then
-        setFgColor(row.name.name, 255, 0, 0)
-    else
-        setFgColor(row.name.name, 255, 255, 255)
-    end
 
     -- Race and class
 
@@ -321,11 +329,16 @@ function module:updateMember(member, index)
 
     -- Position
 
+    if position:upper() == "FIGHT" then
+        avatarUI.setWidgetStyle(row.position, "module_warning")
+    else
+        avatarUI.setWidgetStyle(row.position, "module_secondary")
+    end
     setLabelText(row.position, position)
 
     local r, g, b = getPositionColour(position)
 
-    if r then
+    if r and position:upper() ~= "FIGHT" then
         setFgColor(row.position.name, r, g, b)
     end
 
@@ -498,8 +511,9 @@ function module:render()
         local nameHeight = 18
         local gaugeHeight = 16
 
-        local positionWidth = 65
+        local positionWidth = 50
         local detailsWidth = 75
+        local positionInset = 6
 
         local nameWidth =
             width - positionWidth - detailsWidth
@@ -526,7 +540,7 @@ function module:render()
         )
 
         row.details:resize(
-            detailsWidth,
+            detailsWidth - 3,
             nameHeight
         )
 
@@ -535,12 +549,12 @@ function module:render()
         ---------------------------------------------------
 
         row.position:move(
-            padding + nameWidth + detailsWidth,
+            padding + nameWidth + detailsWidth + positionInset,
             y
         )
 
         row.position:resize(
-            positionWidth,
+            positionWidth - positionInset,
             nameHeight
         )
 

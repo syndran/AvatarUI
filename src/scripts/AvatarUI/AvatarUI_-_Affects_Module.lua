@@ -139,6 +139,8 @@ local module = {
         {
             id = "concentrate",
             label = "Concentrate",
+            skillName = "concentrate",
+            requiresSkill = true,
             spells = {
                 "Spell: concentrate"
             }

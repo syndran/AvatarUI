@@ -1,0 +1,9 @@
+{
+  "package": "Inventory Manager",
+  "version": "0.1.0",
+  "author": "Syndran",
+  "title": "Avatar MUD Inventory Manager",
+  "description": "An optional AvatarUI extension package for inventory tracking.",
+  "dependencies": "AvatarUI",
+  "outputFile": true
+}

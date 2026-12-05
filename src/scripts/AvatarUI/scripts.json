@@ -1,5 +1,6 @@
 [
   { "name": "AvatarUI - Core" },
+  { "name": "AvatarUI - Database_Manager" },
   { "name": "AvatarUI - Persistence" },
   { "name": "Themes - Default" },
   { "name": "Themes - Arcane" },
@@ -19,5 +20,6 @@
   { "name": "AvatarUI - Layout_Manager" },
   { "name": "AvatarUI - Gauge" },
   { "name": "AvatarUI - Configuration_Panel" },
+  { "name": "AvatarUI - Utilities" },
   { "name": "AvatarUI - Bootstrap" }
 ]

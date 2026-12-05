@@ -6,12 +6,6 @@ characterStatistics = characterStatistics or {}
 
 local module = characterStatistics
 
--- Mudlet infers numeric defaults as SQLite REAL columns. Use its INTEGER
--- timestamp marker with a NULL default for whole-number stat fields instead.
-local integerColumn = function()
-    return db:Timestamp(nil)
-end
-
 module.databaseOwner = "character_statistics"
 module.database = nil
 module.levels = nil
@@ -25,17 +19,17 @@ local levelSchema = {
         char_name = "",
         char_race = "",
         char_class = "",
-        hp_gain = integerColumn(),
-        mp_gain = integerColumn(),
-        mv_gain = integerColumn(),
-        prac_gain = integerColumn(),
-        total_hp = integerColumn(),
-        total_mp = integerColumn(),
-        total_mv = integerColumn(),
-        total_prac = integerColumn(),
-        level_gained = integerColumn(),
-        sublevel_gained = integerColumn(),
-        adjusted_level = integerColumn(),
+        hp_gain = 0,
+        mp_gain = 0,
+        mv_gain = 0,
+        prac_gain = 0,
+        total_hp = 0,
+        total_mp = 0,
+        total_mv = 0,
+        total_prac = 0,
+        level_gained = 0,
+        sublevel_gained = 0,
+        adjusted_level = 0,
         level_area = "",
         _index = { { "char_name", "adjusted_level" } }
     }
@@ -180,6 +174,9 @@ function module:recordLevel(status, gains)
         return false
     end
 
+    level = math.floor(level)
+    sublevel = math.floor(sublevel)
+
     for _, field in ipairs({
         "hp_gain", "total_hp", "mp_gain", "total_mp",
         "mv_gain", "total_mv", "prac_gain", "total_prac"
@@ -189,6 +186,7 @@ function module:recordLevel(status, gains)
             self:log("Skipped level capture because a gain value was invalid.")
             return false
         end
+        gains[field] = math.floor(gains[field])
     end
 
     local adjustedLevel, sublevelGained = self:getAdjustedLevel(

@@ -102,6 +102,11 @@ function avatarUI.setWidgetStyle(widget, styleName)
 
     widget.avatarStyleName = styleName
 
+    if type(widget.setStyleSheet) ~= "function" then
+        avatarUI.styledWidgets[widget] = nil
+        return false
+    end
+
     avatarUI.styledWidgets[widget] = styleName
 
     local css = avatarUI.getStyle(styleName)

@@ -19,6 +19,11 @@ local function itemId(item)
     return tostring(item.id)
 end
 
+local function isValidItemId(value)
+    return type(value) == "string"
+        and value:match("^%d+$") ~= nil
+end
+
 local function cleanItemName(value)
 
     local name = tostring(value or "")
@@ -55,11 +60,11 @@ end
 function manager:announce(message)
 
     if avatarUI and avatarUI.config and avatarUI.config.debug then
-        cecho("\n<gold>[Inventory Manager] " .. tostring(message))
+        cecho("\n<gold>[Inventory Manager] " .. tostring(message) .. "\n")
     end
 
-    if self.panelConsole then
-        self.panelConsole:echo("[Inventory Manager] " .. tostring(message) .. "\n")
+    if self.panelWidgets and self.panelWidgets.status then
+        self:writePanel(message)
     end
 
 end
@@ -208,6 +213,13 @@ function manager:makeContainer(item, parent, depth)
         return nil
     end
 
+    if not isValidItemId(id) then
+        self:markIncomplete(
+            "Skipped a container with an invalid item ID: " .. name
+        )
+        return nil
+    end
+
     if self.excludedContainerNames[name:lower()] then
         return nil
     end
@@ -276,14 +288,13 @@ function manager:scanContainer(container, siblings, callback)
 
     if container.parentId then
 
-        local commandItem = cleanItemName(container.name)
-        local commandParent = cleanItemName(container.parentName)
+        local commandItem = container.id
+        local commandParent = tostring(container.parentId)
 
-        if commandItem == "" or commandParent == ""
-            or commandItem:find("[;\r\n]")
-            or commandParent:find("[;\r\n]") then
+        if not isValidItemId(commandItem)
+            or not isValidItemId(commandParent) then
             self:markIncomplete(
-                "Skipped a nested container with an unsafe command name: "
+                "Skipped a nested container with an invalid item ID: "
                 .. container.path
             )
             callback(true)
@@ -291,7 +302,7 @@ function manager:scanContainer(container, siblings, callback)
         end
 
         self:announce("Temporarily retrieving " .. container.name .. ".")
-        send("get " .. commandItem .. " from " .. commandParent)
+        send("get " .. commandItem .. " " .. commandParent)
 
         self:scheduleAction(function()
             self:readContainer(container, callback)
@@ -387,22 +398,21 @@ function manager:returnContainer(container, callback, attempt)
 
     attempt = attempt or 1
 
-    local commandItem = cleanItemName(container.name)
-    local commandParent = cleanItemName(container.parentName)
+    local commandItem = container.id
+    local commandParent = tostring(container.parentId or "")
 
-    if commandItem == "" or commandParent == ""
-        or commandItem:find("[;\r\n]")
-        or commandParent:find("[;\r\n]") then
+    if not isValidItemId(commandItem)
+        or not isValidItemId(commandParent) then
         self.scan.abort = true
         self:announce(
-            "Could not safely restore " .. container.name
+            "Could not safely restore item " .. tostring(commandItem)
             .. " to " .. tostring(container.parentName) .. "."
         )
         callback(false)
         return
     end
 
-    send("put " .. commandItem .. " in " .. commandParent)
+    send("put " .. commandItem .. " " .. commandParent)
 
     self:scheduleAction(function()
 
@@ -498,15 +508,19 @@ function manager:finishScan(success)
         return
     end
 
-    if success
-        and scan.complete
-        and not scan.abort
-        and gmcp and gmcp.Char and gmcp.Char.Status
+    if gmcp and gmcp.Char and gmcp.Char.Status
         and gmcp.Char.Status.character_name == scan.characterName then
-        self:commitScan()
+        local committed = self:commitScan()
+        self:refreshPanel()
+        if committed and (not scan.complete or scan.abort or not success) then
+            self:announce(
+                "Saved a partial snapshot for " .. scan.characterName
+                .. " (" .. #scan.items .. " items collected)."
+            )
+        end
     else
         self:announce(
-            "Scan was incomplete. The previous database snapshot was kept."
+            "Scan stopped after the active character changed; no snapshot was written."
         )
     end
 
@@ -623,6 +637,11 @@ function manager:getItems(characterName)
         return {}
     end
 
+    self.panelView = {
+        kind = "character",
+        characterName = characterName
+    }
+
     local rows = db:fetch(
         self.items,
         db:eq(self.items.char_name, characterName)
@@ -644,6 +663,11 @@ function manager:findItems(searchText)
         self:announce("Usage: invfind <item name>")
         return {}
     end
+
+    self.panelView = {
+        kind = "search",
+        query = searchText
+    }
 
     local rows = db:fetch(
         self.items,
@@ -669,30 +693,5 @@ function manager:findItems(searchText)
     )
 
     return rows
-
-end
-
-function manager:renderItemRows(rows, heading)
-
-    if self.panelConsole then
-        self.panelConsole:clear()
-        self.panelConsole:echo("\n" .. tostring(heading) .. "\n")
-        for _, row in ipairs(rows or {}) do
-            self.panelConsole:echo(
-                row.item_name .. "  [" .. row.char_name .. "]  "
-                .. row.location_path .. "\n"
-            )
-        end
-        return
-    end
-
-    cecho("\n<gold>" .. tostring(heading) .. "\n")
-    for _, row in ipairs(rows or {}) do
-        cecho(
-            "\n<white>" .. row.item_name
-            .. "  <DimGray>[" .. row.char_name .. "]  "
-            .. row.location_path
-        )
-    end
 
 end

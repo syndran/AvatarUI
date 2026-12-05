@@ -9,6 +9,7 @@ local manager = avatarUI.database
 manager.databaseName = "avataruidata"
 manager.connection = manager.connection or nil
 manager.registeredPackages = manager.registeredPackages or {}
+manager.registeredSchemas = manager.registeredSchemas or {}
 
 local function isValidIdentifier(value)
 
@@ -59,8 +60,22 @@ function manager.registerPackage(owner, schema)
         return false, "Mudlet database API is unavailable."
     end
 
+    local combinedSchema = {}
+
+    for registeredOwner, registeredSchema in pairs(manager.registeredSchemas) do
+        if registeredOwner ~= owner then
+            for tableName, definition in pairs(registeredSchema) do
+                combinedSchema[tableName] = definition
+            end
+        end
+    end
+
+    for tableName, definition in pairs(schema) do
+        combinedSchema[tableName] = definition
+    end
+
     local success, connection = pcall(function()
-        return db:create(manager.databaseName, schema)
+        return db:create(manager.databaseName, combinedSchema)
     end)
 
     if not success then
@@ -73,6 +88,7 @@ function manager.registerPackage(owner, schema)
 
     manager.connection = connection
     manager.registeredPackages[owner] = packageTables
+    manager.registeredSchemas[owner] = schema
 
     if avatarUI.log then
         avatarUI.log(

@@ -237,26 +237,11 @@ function manager:makeContainer(item, parent, depth)
 
 end
 
-function manager:hasAmbiguousContainerName(container, siblings)
-
-    local matching = 0
-
-    for _, sibling in ipairs(siblings or {}) do
-        if isContainer(sibling)
-            and cleanItemName(sibling.name):lower() == container.name:lower() then
-            matching = matching + 1
-        end
-    end
-
-    return matching > 1
-
-end
-
 -----------------------------------------------------------
 -- EXTRACT NESTED CONTAINERS, SCAN, AND RESTORE THEM
 -----------------------------------------------------------
 
-function manager:scanContainer(container, siblings, callback)
+function manager:scanContainer(container, callback)
 
     if not self.scan or self.scan.abort then
         callback(false)
@@ -276,15 +261,6 @@ function manager:scanContainer(container, siblings, callback)
     end
 
     self.scan.seenContainers[container.id] = true
-
-    if self:hasAmbiguousContainerName(container, siblings) then
-        self:markIncomplete(
-            "Skipped duplicate-named nested container to avoid moving the wrong item: "
-            .. container.path
-        )
-        callback(true)
-        return
-    end
 
     if container.parentId then
 
@@ -363,10 +339,9 @@ function manager:readContainer(container, callback)
                 return
             end
 
-            local childItem = items[index]
             local child = nestedContainers[index]
 
-            self:scanContainer(child, items, function(restored)
+            self:scanContainer(child, function(restored)
 
                 if not restored then
                     self.scan.abort = true
@@ -603,7 +578,7 @@ function manager:startScan()
             local container = self.scan.rootContainers[index]
             self:announce("Reading " .. container.name .. ".")
 
-            self:scanContainer(container, items, function(restored)
+            self:scanContainer(container, function(restored)
                 if not restored then
                     self:finishScan(false)
                     return

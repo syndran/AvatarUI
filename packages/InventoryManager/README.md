@@ -13,10 +13,11 @@ list, scanning continues where possible and saves the items that were captured.
 Each scan replaces that character's previous snapshot with its collected
 results, including a partial or empty result if the initial inventory request
 fails.
-The scanner skips the legacy-excluded small wooden lockbox, duplicate-named
-nested containers (to avoid retrieving the wrong one), and containers beyond
-the nesting limit. Keep the game window available while the scan runs; it uses
-the commands `get <item ID> <container ID>` and `put <item ID> <container ID>`.
+The scanner identifies containers by their GMCP item IDs, so it scans
+duplicate-named containers independently. It skips the legacy-excluded small
+wooden lockbox and containers beyond the nesting limit. Keep the game window
+available while the scan runs; it uses the commands
+`get <item ID> <container ID>` and `put <item ID> <container ID>`.
 
 Use `invitems` to display the saved inventory for the current character and
 `invfind <text>` to search saved item names across characters. The Inventory
